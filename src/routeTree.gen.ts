@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CinemasRouteImport } from './routes/cinemas'
 import { Route as ComingSoonRouteImport } from './routes/coming-soon'
+import { Route as BookShowtimeIdRouteImport } from './routes/book.$showtimeId'
 import { Route as MoviesIndexRouteImport } from './routes/movies.index'
 import { Route as MoviesMovieIdRouteImport } from './routes/movies.$movieId'
 
@@ -30,6 +31,11 @@ const ComingSoonRoute = ComingSoonRouteImport.update({
   path: '/coming-soon',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookShowtimeIdRoute = BookShowtimeIdRouteImport.update({
+  id: '/book/$showtimeId',
+  path: '/book/$showtimeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MoviesIndexRoute = MoviesIndexRouteImport.update({
   id: '/movies/',
   path: '/movies/',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cinemas': typeof CinemasRoute
   '/coming-soon': typeof ComingSoonRoute
+  '/book/$showtimeId': typeof BookShowtimeIdRoute
   '/movies/$movieId': typeof MoviesMovieIdRoute
   '/movies/': typeof MoviesIndexRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cinemas': typeof CinemasRoute
   '/coming-soon': typeof ComingSoonRoute
+  '/book/$showtimeId': typeof BookShowtimeIdRoute
   '/movies/$movieId': typeof MoviesMovieIdRoute
   '/movies': typeof MoviesIndexRoute
 }
@@ -60,19 +68,33 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/cinemas': typeof CinemasRoute
   '/coming-soon': typeof ComingSoonRoute
+  '/book/$showtimeId': typeof BookShowtimeIdRoute
   '/movies/$movieId': typeof MoviesMovieIdRoute
   '/movies/': typeof MoviesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cinemas' | '/coming-soon' | '/movies/$movieId' | '/movies/'
+  fullPaths:
+    | '/'
+    | '/cinemas'
+    | '/coming-soon'
+    | '/book/$showtimeId'
+    | '/movies/$movieId'
+    | '/movies/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cinemas' | '/coming-soon' | '/movies/$movieId' | '/movies'
+  to:
+    | '/'
+    | '/cinemas'
+    | '/coming-soon'
+    | '/book/$showtimeId'
+    | '/movies/$movieId'
+    | '/movies'
   id:
     | '__root__'
     | '/'
     | '/cinemas'
     | '/coming-soon'
+    | '/book/$showtimeId'
     | '/movies/$movieId'
     | '/movies/'
   fileRoutesById: FileRoutesById
@@ -81,6 +103,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CinemasRoute: typeof CinemasRoute
   ComingSoonRoute: typeof ComingSoonRoute
+  BookShowtimeIdRoute: typeof BookShowtimeIdRoute
   MoviesMovieIdRoute: typeof MoviesMovieIdRoute
   MoviesIndexRoute: typeof MoviesIndexRoute
 }
@@ -108,6 +131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComingSoonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/book/$showtimeId': {
+      id: '/book/$showtimeId'
+      path: '/book/$showtimeId'
+      fullPath: '/book/$showtimeId'
+      preLoaderRoute: typeof BookShowtimeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/movies/': {
       id: '/movies/'
       path: '/movies'
@@ -129,6 +159,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CinemasRoute: CinemasRoute,
   ComingSoonRoute: ComingSoonRoute,
+  BookShowtimeIdRoute: BookShowtimeIdRoute,
   MoviesMovieIdRoute: MoviesMovieIdRoute,
   MoviesIndexRoute: MoviesIndexRoute,
 }
