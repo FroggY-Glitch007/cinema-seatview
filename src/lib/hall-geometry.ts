@@ -55,19 +55,17 @@ export function rowY(rowIndex: number): number {
 }
 
 /** Floor height at a given z (stepped tiers, smoothed for walking). */
-export function floorYAt(z: number, smooth = 0.25): number {
+export function floorYAt(z: number, smooth = 0.3): number {
   const start = HALL.firstRowZ - HALL.rowDepth / 2;
   if (z <= start) return 0;
   const t = (z - start) / HALL.rowDepth;
-  const i = Math.floor(t);
-  const f = t - i;
-  const top = Math.min(i, ROWS.length) * HALL.rowRise;
-  if (i >= ROWS.length) return ROWS.length * HALL.rowRise;
-  // smooth step near tier edges so the camera feels like it's taking stairs
+  const band = Math.min(Math.floor(t), ROWS.length);
+  const f = Math.floor(t) > ROWS.length ? 1 : t - Math.floor(t);
+  const cur = band * HALL.rowRise;
+  const prev = Math.max(0, (band - 1) * HALL.rowRise);
   const s = f < smooth ? f / smooth : 1;
-  const prev = Math.max(0, (i - 1) * HALL.rowRise);
-  const cur = top;
-  return i === 0 ? cur * s : prev + (cur - prev) * s;
+  const eased = s * s * (3 - 2 * s);
+  return prev + (cur - prev) * eased;
 }
 
 export function distanceToScreen(rowIndex: number, n: number): number {
