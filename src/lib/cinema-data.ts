@@ -7,6 +7,8 @@ import fullThrottle from "@/assets/posters/full-throttle.jpg";
 import rooftopWaltz from "@/assets/posters/rooftop-waltz.jpg";
 import starlightFriend from "@/assets/posters/starlight-friend.jpg";
 import lastBlade from "@/assets/posters/last-blade.jpg";
+import saturnEdge from "@/assets/posters/saturn-edge.jpg.asset.json";
+import goldenDawn from "@/assets/posters/golden-dawn.jpg.asset.json";
 
 /* ------------------------------------------------------------------ */
 /* Dates — everything is computed in Yangon time so server and browser */
@@ -77,6 +79,8 @@ export type Movie = {
   director: string;
   cast: string[];
   poster: string;
+  /** Wide still (16:9). Used on the 3D cinema screen when present. */
+  still?: string;
   status: "now" | "soon";
   /** Days from today until release — only for "soon" movies. */
   releaseInDays?: number;
@@ -84,6 +88,40 @@ export type Movie = {
 };
 
 export const MOVIES: Movie[] = [
+  {
+    id: "beyond-saturn",
+    title: "Beyond Saturn's Edge",
+    tagline: "Nobody has ever walked this far from home.",
+    synopsis:
+      "The first human to reach the moons of a ringed giant discovers a silent shoreline — and evidence that someone else got there first.",
+    genres: ["Sci-Fi", "Drama"],
+    durationMin: 136,
+    rating: "PG-13",
+    language: "English",
+    director: "Elena Vasquez",
+    cast: ["Marcus Lee", "Priya Nair", "Tom Albright"],
+    poster: saturnEdge.url,
+    still: saturnEdge.url,
+    status: "now",
+    score: 8.8,
+  },
+  {
+    id: "golden-dawn",
+    title: "The Golden Dawn",
+    tagline: "A thousand pagodas. One forgotten king.",
+    synopsis:
+      "In the misty valleys of ancient Bagan, a young monk-scholar uncovers a royal secret hidden in the gold of a thousand stupas.",
+    genres: ["Historical", "Epic"],
+    durationMin: 148,
+    rating: "PG",
+    language: "Burmese (English subtitles)",
+    director: "Min Thant",
+    cast: ["Zaw Lin", "Nandar Hlaing", "Kyaw Htet"],
+    poster: goldenDawn.url,
+    still: goldenDawn.url,
+    status: "now",
+    score: 9.1,
+  },
   {
     id: "crimson-horizon",
     title: "Crimson Horizon",
