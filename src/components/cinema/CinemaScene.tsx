@@ -781,7 +781,7 @@ function ProjectorBeam({ level }: { level: LightRef }) {
   return (
     <group>
       <mesh position={mid} quaternion={quat} scale={[HALL.screenWidth / HALL.screenHeight, 1, 1]}>
-        <coneGeometry args={[HALL.screenHeight / 2 + 0.2, len, 4, 1, true]} />
+        <coneGeometry args={[(HALL.screenHeight / 2) * Math.SQRT2 + 0.2, len, 4, 1, true, Math.PI / 4]} />
         <meshBasicMaterial
           ref={mat}
           color="#b8c8ff"
@@ -976,7 +976,7 @@ function CameraRig({ rowIndex, seatNum, replayKey, skipKey, onArrived }: ScenePr
     const dt = Math.min(rawDt, 0.05);
     const s = state.current;
     const t = clock.elapsedTime;
-    let target = new THREE.Vector3();
+    const target = new THREE.Vector3();
     let desiredYaw = s.yaw;
     let desiredPitch = s.pitch;
 
@@ -1037,7 +1037,6 @@ function CameraRig({ rowIndex, seatNum, replayKey, skipKey, onArrived }: ScenePr
     camera.position.copy(s.pos);
     camera.rotation.order = "YXZ";
     camera.rotation.set(s.pitch, s.yaw, 0);
-    target = target;
   });
 
   return null;
