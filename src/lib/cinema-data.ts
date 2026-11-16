@@ -456,3 +456,14 @@ export function parseSeatList(s: string | undefined): string[] {
   if (!s) return [];
   return Array.from(new Set(s.split(",").filter((x) => parseSeat(x) !== null)));
 }
+
+export function showtimeDetails(id: string) {
+  const showtime = parseShowtimeId(id);
+  if (!showtime) return null;
+  const movie = getMovie(showtime.movieId)!;
+  const cinema = CINEMAS.find((c) => c.id === showtime.cinemaId)!;
+  const hall = cinema.halls[showtime.hallIndex];
+  return { showtime, movie, cinema, hall, day: dateFromKey(showtime.date) };
+}
+
+export const MAX_SEATS_PER_BOOKING = 8;
