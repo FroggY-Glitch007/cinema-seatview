@@ -12,7 +12,6 @@ import {
   HALL_HALF_WIDTH as W,
   ROW_SPAN,
   aisleXs,
-  floorYAt,
   rowY,
   rowZ,
   seatX,
@@ -35,16 +34,12 @@ export type SceneProps = {
   taken: Set<string>;
   mySeats: string[];
   dimmed: boolean;
-  replayKey: number;
-  skipKey: number;
-  onArrived: () => void;
 };
 
 /** Live lighting level shared by every light in the hall (1 = house lights up). */
 type LightRef = { current: number };
 
 const SCREEN_CY = HALL.screenBottom + HALL.screenHeight / 2;
-const CROSS_Z = HALL.firstRowZ + ROWS.length * HALL.rowDepth + 0.25;
 const TIER_START = HALL.firstRowZ - HALL.rowDepth / 2;
 const BACK_FLOOR = ROWS.length * HALL.rowRise;
 const DOOR_X = ROW_SPAN / 2 + HALL.sideWalkway / 2;
@@ -54,7 +49,7 @@ export default function CinemaScene(props: SceneProps) {
     <Canvas
       dpr={[1, 1.75]}
       gl={{ antialias: true, powerPreference: "high-performance" }}
-      camera={{ fov: 62, near: 0.05, far: 80, position: [DOOR_X, BACK_FLOOR + 1.65, BACK_Z - 0.4] }}
+      camera={{ fov: 62, near: 0.05, far: 80, position: [0, 3, 0] }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
@@ -75,7 +70,7 @@ export default function CinemaScene(props: SceneProps) {
 }
 
 function Hall(props: SceneProps) {
-  const level = useRef(1) as LightRef;
+  const level = useRef(props.dimmed ? 0.12 : 1) as LightRef;
   useFrame((_, dt) => {
     const target = props.dimmed ? 0.12 : 1;
     level.current += (target - level.current) * Math.min(1, dt * 1.1);
@@ -826,115 +821,24 @@ function ExitSigns() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Camera: walk in from the door, down the aisle, into the row, sit.   */
+/* Camera: sitting in the chosen seat, drag to look around.            */
 /* ------------------------------------------------------------------ */
 
-const EYE_STANDING = 1.65;
 const EYE_SEATED = 1.14;
-const WALK_SPEED = 1.7;
 
-function buildPath(rowIndex: number, seatNum: number) {
-  const xs = aisleXs();
-  let block = 0;
-  let acc = 0;
-  for (let b = 0; b < BLOCKS.length; b++) {
-    if (seatNum <= acc + BLOCKS[b]) {
-      block = b;
-      break;
-    }
-    acc += BLOCKS[b];
-  }
-  const sx = seatX(seatNum);
-  const candidates = [xs[block], xs[block + 1]];
-  const aisle = candidates.reduce((a, b) => (Math.abs(b - sx) < Math.abs(a - sx) ? b : a));
-  const legZ = rowZ(rowIndex) - 0.44;
-  const pts: THREE.Vector2[] = [
-    new THREE.Vector2(DOOR_X, BACK_Z - 0.35),
-    new THREE.Vector2(DOOR_X, CROSS_Z + 0.4),
-    new THREE.Vector2(aisle, CROSS_Z),
-    new THREE.Vector2(aisle, legZ),
-    new THREE.Vector2(sx, legZ),
-  ];
-  // de-duplicate zero-length legs
-  const clean = pts.filter((p, i) => i === 0 || p.distanceTo(pts[i - 1]) > 0.01);
-  const lens = clean.slice(1).map((p, i) => p.distanceTo(clean[i]));
-  const total = lens.reduce((a, b) => a + b, 0);
-  return { pts: clean, lens, total, seat: new THREE.Vector2(sx, rowZ(rowIndex) + 0.02), rowFloor: rowY(rowIndex) };
-}
-
-function samplePath(path: ReturnType<typeof buildPath>, d: number) {
-  let rem = d;
-  for (let i = 0; i < path.lens.length; i++) {
-    if (rem <= path.lens[i]) {
-      const a = path.pts[i];
-      const b = path.pts[i + 1];
-      const t = path.lens[i] === 0 ? 1 : rem / path.lens[i];
-      return { p: a.clone().lerp(b, t), dir: b.clone().sub(a).normalize(), seg: i };
-    }
-    rem -= path.lens[i];
-  }
-  const n = path.pts.length - 1;
-  return { p: path.pts[n].clone(), dir: path.pts[n].clone().sub(path.pts[n - 1]).normalize(), seg: n - 1 };
-}
-
-function angleLerp(a: number, b: number, t: number) {
-  let d = b - a;
-  while (d > Math.PI) d -= Math.PI * 2;
-  while (d < -Math.PI) d += Math.PI * 2;
-  return a + d * t;
-}
-
-function CameraRig({ rowIndex, seatNum, replayKey, skipKey, onArrived }: SceneProps) {
+function CameraRig({ rowIndex, seatNum }: SceneProps) {
   const { camera, gl } = useThree();
-  const path = useMemo(() => buildPath(rowIndex, seatNum), [rowIndex, seatNum]);
-  const state = useRef({
-    phase: "walk" as "walk" | "sit" | "seated",
-    dist: 0,
-    sitT: 0,
-    pos: new THREE.Vector3(),
-    yaw: 0,
-    pitch: 0,
-    lookYaw: 0,
-    lookPitch: 0,
-    lastInteract: 0,
-    arrivedFired: false,
-  });
-  const arrivedRef = useRef(onArrived);
-  arrivedRef.current = onArrived;
-
-  const reset = (skip: boolean) => {
-    const s = state.current;
-    s.dist = skip ? path.total : 0;
-    s.sitT = skip ? 1 : 0;
-    s.phase = skip ? "seated" : "walk";
-    s.arrivedFired = false;
-    s.lookYaw = 0;
-    s.lookPitch = 0;
-    if (skip) {
-      const eyeY = path.rowFloor + EYE_SEATED;
-      s.pos.set(path.seat.x, eyeY, path.seat.y);
-      const dx = -s.pos.x;
-      const dz = HALL.screenZ - s.pos.z;
-      s.yaw = Math.atan2(-dx, -dz);
-      s.pitch = Math.atan2(SCREEN_CY - eyeY, Math.hypot(dx, dz));
-    } else {
-      const p = path.pts[0];
-      s.pos.set(p.x, floorYAt(p.y) + EYE_STANDING, p.y);
-      s.yaw = Math.PI * 0.08;
-      s.pitch = -0.02;
-    }
-  };
+  const eye = useMemo(
+    () => new THREE.Vector3(seatX(seatNum), rowY(rowIndex) + EYE_SEATED, rowZ(rowIndex) + 0.02),
+    [rowIndex, seatNum],
+  );
+  const look = useRef({ yaw: 0, pitch: 0, lastInteract: 0 });
 
   useEffect(() => {
-    reset(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, replayKey]);
-  useEffect(() => {
-    if (skipKey > 0) reset(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skipKey]);
+    look.current.yaw = 0;
+    look.current.pitch = 0;
+  }, [eye]);
 
-  // Drag to look around once seated
   useEffect(() => {
     const el = gl.domElement;
     let dragging = false;
@@ -945,18 +849,20 @@ function CameraRig({ rowIndex, seatNum, replayKey, skipKey, onArrived }: ScenePr
       lx = e.clientX;
       ly = e.clientY;
       el.setPointerCapture(e.pointerId);
+      el.style.cursor = "grabbing";
     };
     const move = (e: PointerEvent) => {
       if (!dragging) return;
-      const s = state.current;
-      s.lookYaw = THREE.MathUtils.clamp(s.lookYaw + (e.clientX - lx) * 0.004, -1.6, 1.6);
-      s.lookPitch = THREE.MathUtils.clamp(s.lookPitch + (e.clientY - ly) * 0.003, -0.6, 0.7);
+      const s = look.current;
+      s.yaw = THREE.MathUtils.clamp(s.yaw + (e.clientX - lx) * 0.004, -1.6, 1.6);
+      s.pitch = THREE.MathUtils.clamp(s.pitch + (e.clientY - ly) * 0.003, -0.6, 0.7);
       s.lastInteract = performance.now();
       lx = e.clientX;
       ly = e.clientY;
     };
     const up = () => {
       dragging = false;
+      el.style.cursor = "grab";
     };
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
@@ -974,69 +880,20 @@ function CameraRig({ rowIndex, seatNum, replayKey, skipKey, onArrived }: ScenePr
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
-    const s = state.current;
     const t = clock.elapsedTime;
-    const target = new THREE.Vector3();
-    let desiredYaw = s.yaw;
-    let desiredPitch = s.pitch;
-
-    if (s.phase === "walk") {
-      // ease in at start, slow down near the seat
-      const remaining = path.total - s.dist;
-      const speed = WALK_SPEED * Math.min(1, 0.35 + s.dist * 0.6) * Math.min(1, 0.3 + remaining * 0.7);
-      s.dist = Math.min(path.total, s.dist + speed * dt);
-      const { p, dir, seg } = samplePath(path, s.dist);
-      const bob = Math.sin(s.dist * (Math.PI * 2) / 1.3) * 0.028;
-      const sway = Math.sin(s.dist * Math.PI / 1.3) * 0.015;
-      const y = (seg === path.lens.length - 1 ? path.rowFloor : floorYAt(p.y)) + EYE_STANDING + bob;
-      target.set(p.x + sway * dir.y, y, p.y - sway * dir.x);
-      const walkYaw = Math.atan2(-dir.x, -dir.y);
-      const sdx = -p.x;
-      const sdz = HALL.screenZ - p.y;
-      const screenYaw = Math.atan2(-sdx, -sdz);
-      const inRow = seg === path.lens.length - 1;
-      const onStairs = seg === path.lens.length - 2;
-      desiredYaw = inRow ? angleLerp(walkYaw, screenYaw, 0.55) : onStairs ? angleLerp(walkYaw, screenYaw, 0.25) : walkYaw;
-      desiredPitch = onStairs ? -0.2 : -0.05;
-      if (s.dist >= path.total - 0.001) s.phase = "sit";
-    } else {
-      if (s.phase === "sit") {
-        s.sitT = Math.min(1, s.sitT + dt / 1.6);
-        if (s.sitT >= 1) s.phase = "seated";
-      }
-      const e = s.sitT * s.sitT * (3 - 2 * s.sitT);
-      const legZ = rowZ(rowIndex) - 0.44;
-      const z = THREE.MathUtils.lerp(legZ, path.seat.y, e);
-      const dip = Math.sin(e * Math.PI) * 0.06; // lean forward as you sit
-      const breathe = s.phase === "seated" ? Math.sin(t * 1.4) * 0.006 : 0;
-      const y = path.rowFloor + THREE.MathUtils.lerp(EYE_STANDING, EYE_SEATED, e) - dip + breathe;
-      target.set(path.seat.x, y, z - dip);
-      const dx = -path.seat.x;
-      const dz = HALL.screenZ - z;
-      desiredYaw = Math.atan2(-dx, -dz);
-      desiredPitch = Math.atan2(SCREEN_CY - y, Math.hypot(dx, dz)) - dip * 1.5;
-      if (s.phase === "seated") {
-        desiredYaw += Math.sin(t * 0.21) * 0.012 - s.lookYaw;
-        desiredPitch += Math.sin(t * 0.17) * 0.006 - s.lookPitch;
-        if (performance.now() - s.lastInteract > 4000) {
-          s.lookYaw *= 1 - Math.min(1, dt * 0.6);
-          s.lookPitch *= 1 - Math.min(1, dt * 0.6);
-        }
-        if (!s.arrivedFired) {
-          s.arrivedFired = true;
-          arrivedRef.current();
-        }
-      }
+    const s = look.current;
+    if (performance.now() - s.lastInteract > 4000) {
+      s.yaw *= 1 - Math.min(1, dt * 0.6);
+      s.pitch *= 1 - Math.min(1, dt * 0.6);
     }
-
-    const k = 1 - Math.exp(-dt * (s.phase === "walk" ? 5 : 6));
-    s.pos.lerp(target, k);
-    const rk = 1 - Math.exp(-dt * (s.phase === "seated" ? 4 : 2.6));
-    s.yaw = angleLerp(s.yaw, desiredYaw, rk);
-    s.pitch += (desiredPitch - s.pitch) * rk;
-    camera.position.copy(s.pos);
+    const dx = -eye.x;
+    const dz = HALL.screenZ - eye.z;
+    const y = eye.y + Math.sin(t * 1.4) * 0.006;
+    const yaw = Math.atan2(-dx, -dz) + Math.sin(t * 0.21) * 0.012 - s.yaw;
+    const pitch = Math.atan2(SCREEN_CY - y, Math.hypot(dx, dz)) + Math.sin(t * 0.17) * 0.006 - s.pitch;
+    camera.position.set(eye.x, y, eye.z);
     camera.rotation.order = "YXZ";
-    camera.rotation.set(s.pitch, s.yaw, 0);
+    camera.rotation.set(pitch, yaw, 0);
   });
 
   return null;
