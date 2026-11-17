@@ -190,7 +190,7 @@ function BookSeats() {
           </div>
 
           {/* Seat map */}
-          <div className="overflow-x-auto rounded-3xl border border-border bg-card/60 px-4 py-8">
+          <div className="overflow-x-auto rounded-3xl border border-border bg-card/60 px-3 py-6 sm:px-4 sm:py-8">
             <p className="mb-3 text-center text-[11px] uppercase tracking-[0.4em] text-muted-foreground">Screen</p>
             <SeatMap taken={taken} selected={validSelected} highlight={viewSeat ?? undefined} onSeat={onSeat} />
             <p className="mt-6 text-center text-xs text-muted-foreground">
@@ -210,8 +210,8 @@ function BookSeats() {
       </section>
 
       <div className="sticky bottom-0 z-30 border-t border-border bg-background/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-3 sm:px-6">
-          <div className="flex flex-1 flex-wrap items-center gap-2">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
+          <div className="flex basis-full flex-wrap items-center gap-2 sm:flex-1 sm:basis-auto">
             {validSelected.length === 0 ? (
               <p className="text-sm text-muted-foreground">No seats yet — tap a seat to choose it.</p>
             ) : (
@@ -239,7 +239,7 @@ function BookSeats() {
               ))
             )}
           </div>
-          <div className="text-right">
+          <div className="mr-auto sm:mr-0 sm:text-right">
             <p className="text-xs text-muted-foreground">Total</p>
             <p className="font-display text-2xl text-gold">{formatKyat(total)}</p>
           </div>
