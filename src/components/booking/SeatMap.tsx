@@ -10,17 +10,17 @@ type Props = {
 };
 
 export function SeatMap({ taken, selected, highlight, onSeat, compact = false }: Props) {
-  const size = compact ? "h-2.5 w-2.5 rounded-[3px]" : "h-7 w-7 rounded-t-lg rounded-b-sm sm:h-8 sm:w-8";
-  const gap = compact ? "gap-[3px]" : "gap-1.5";
+  const size = compact ? "h-2.5 w-2.5 rounded-[3px]" : "h-7 w-7 rounded-t-lg rounded-b-sm sm:h-8 sm:w-8 xl:h-6 xl:w-6 xl:rounded-t-md";
+  const gap = compact ? "gap-[3px]" : "gap-1.5 xl:gap-1";
   return (
-    <div className={cn("mx-auto w-fit", compact ? "space-y-[3px]" : "space-y-2")}>
-      <div className={cn("mx-auto rounded-[50%] screen-glow", compact ? "mb-3 h-1 w-4/5" : "mb-10 h-2 w-[90%]")} />
+    <div className={cn("mx-auto w-fit", compact ? "space-y-[3px]" : "space-y-2 xl:space-y-1.5")}>
+      <div className={cn("mx-auto rounded-[50%] screen-glow", compact ? "mb-3 h-1 w-4/5" : "mb-8 h-2 w-[90%]")} />
       {ROWS.map((row) => {
         let n = 0;
         return (
           <div key={row} className={cn("flex items-center", compact ? "gap-2" : "gap-3")}>
             {!compact && <span className="w-4 text-center text-xs text-muted-foreground">{row}</span>}
-            <div className={cn("flex", compact ? "gap-2" : "gap-5 sm:gap-7")}>
+            <div className={cn("flex", compact ? "gap-2" : "gap-5 sm:gap-7 xl:gap-4")}>
               {BLOCKS.map((count, b) => (
                 <div key={b} className={cn("flex", gap)}>
                   {Array.from({ length: count }).map(() => {
