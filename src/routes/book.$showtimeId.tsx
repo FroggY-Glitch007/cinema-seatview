@@ -142,7 +142,7 @@ function BookSeats() {
           </p>
         </div>
 
-        <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
+        <div className="mt-6 grid gap-6 pb-[max(44vh,240px)] xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start xl:pb-0">
           {/* 3D view from the seat */}
           <div className="sticky top-[6.75rem] z-20 h-[44vh] min-h-[240px] overflow-hidden rounded-3xl border border-border bg-background shadow-2xl md:top-20 xl:h-[min(72vh,680px)]">
             <ClientOnly fallback={<SceneLoading />}>
