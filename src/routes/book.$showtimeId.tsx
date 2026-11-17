@@ -197,7 +197,7 @@ function BookSeats() {
               <Eye className="mr-1 inline h-3.5 w-3.5 text-gold" />
               Tap a free seat to see the screen from it.
             </p>
-            <div className="mx-auto mt-4 grid max-w-md grid-cols-2 gap-x-5 gap-y-2 text-xs text-muted-foreground">
+            <div className="mx-auto mt-4 grid max-w-md grid-cols-1 gap-x-5 sm:grid-cols-2 gap-y-2 text-xs text-muted-foreground">
               <Legend cls="bg-seat-available" label={`Front A–B · ${formatKyat(TIER_PRICE.Front + HALL_SURCHARGE[d.hall.type])}`} />
               <Legend cls="bg-seat-available" label={`Standard C–G · ${formatKyat(TIER_PRICE.Standard + HALL_SURCHARGE[d.hall.type])}`} />
               <Legend cls="bg-velvet" label={`Premium H–J · ${formatKyat(TIER_PRICE.Premium + HALL_SURCHARGE[d.hall.type])}`} />
