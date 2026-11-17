@@ -69,7 +69,9 @@ function Checkout() {
   const bookings = useBookings();
   const d = showtimeDetails(id)!;
   const taken = new Set([...soldSeats(id), ...bookedSeatsFor(bookings, id)]);
-  const chosen = parseSeatList(seats).filter((s) => !taken.has(s));
+  // Once paid, our own booking marks these seats as taken — keep showing them.
+  const [paidSeats, setPaidSeats] = useState<string[] | null>(null);
+  const chosen = paidSeats ?? parseSeatList(seats).filter((s) => !taken.has(s));
   const total = bookingTotal(chosen, d.hall.type);
 
   const [name, setName] = useState("");
@@ -88,6 +90,7 @@ function Checkout() {
     setPaying(true);
     await new Promise((r) => setTimeout(r, 1400));
     const code = generateBookingCode();
+    setPaidSeats(chosen);
     saveBooking({
       id: crypto.randomUUID(),
       code,
