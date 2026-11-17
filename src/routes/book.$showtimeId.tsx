@@ -17,7 +17,6 @@ import {
   isCoupleSeat,
   parseSeat,
   parseSeatList,
-  seatPrice,
   seatGroup,
   seatLabels,
   seatTier,
@@ -283,7 +282,7 @@ function Fact({ label, value, className }: { label: string; value: string; class
 function Legend({ cls, label }: { cls: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <span className={`h-3.5 w-3.5 shrink-0 rounded-t-md rounded-b-sm ${cls}`} />
+      <span className={cn("h-3.5 w-3.5 shrink-0 rounded-t-md rounded-b-sm", cls)} />
       {label}
     </span>
   );

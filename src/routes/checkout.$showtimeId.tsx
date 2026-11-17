@@ -13,7 +13,8 @@ import {
   formatKyat,
   formatTime,
   parseSeatList,
-  seatPrice,
+  seatGroup,
+  seatLabels,
   showtimeDetails,
   soldSeats,
 } from "@/lib/cinema-data";
@@ -71,7 +72,7 @@ function Checkout() {
   const taken = new Set([...soldSeats(id), ...bookedSeatsFor(bookings, id)]);
   // Once paid, our own booking marks these seats as taken — keep showing them.
   const [paidSeats, setPaidSeats] = useState<string[] | null>(null);
-  const chosen = paidSeats ?? parseSeatList(seats).filter((s) => !taken.has(s));
+  const chosen = paidSeats ?? parseSeatList(seats).filter((s) => seatGroup(s).every((g) => !taken.has(g)));
   const total = bookingTotal(chosen, d.hall.type);
 
   const [name, setName] = useState("");
