@@ -432,20 +432,60 @@ export const ROWS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
 export const BLOCKS = [4, 10, 4];
 export const SEATS_PER_ROW = BLOCKS.reduce((a, b) => a + b, 0);
 
-export type SeatTier = "Front" | "Standard" | "Premium";
+export type SeatTier = "Front" | "Standard" | "Premium" | "Couple";
+
+/** The back row is made of two-person couple sofas. */
+export const COUPLE_ROW = ROWS[ROWS.length - 1];
 
 export function seatTier(row: string): SeatTier {
   const i = ROWS.indexOf(row);
+  if (row === COUPLE_ROW) return "Couple";
   if (i <= 1) return "Front";
   if (i >= 7) return "Premium";
   return "Standard";
 }
 
+/** Price per seat. A couple sofa is two seats, so it costs twice the Couple price. */
 export const TIER_PRICE: Record<SeatTier, number> = {
   Front: 6000,
   Standard: 8000,
   Premium: 10000,
+  Couple: 12000,
 };
+
+export function isCoupleSeat(seat: string): boolean {
+  return seat.charAt(0) === COUPLE_ROW;
+}
+
+/**
+ * Both seats of the couple sofa a seat belongs to (left seat first).
+ * Sofas pair seats 1–2, 3–4, … — every block has an even seat count so a sofa never spans an aisle.
+ * Seats outside the couple row return just themselves.
+ */
+export function seatGroup(seat: string): string[] {
+  const p = parseSeat(seat);
+  if (!p || p.row !== COUPLE_ROW) return [seat];
+  const left = p.num % 2 === 1 ? p.num : p.num - 1;
+  return [`${p.row}${left}`, `${p.row}${left + 1}`];
+}
+
+/** Collapse a seat list into display labels, e.g. ["F4", "J3–4"]. */
+export function seatLabels(seats: string[]): { label: string; seats: string[]; couple: boolean }[] {
+  const out: { label: string; seats: string[]; couple: boolean }[] = [];
+  const seen = new Set<string>();
+  for (const s of seats) {
+    if (seen.has(s)) continue;
+    const g = seatGroup(s);
+    if (g.length === 2 && g.every((x) => seats.includes(x))) {
+      g.forEach((x) => seen.add(x));
+      out.push({ label: `${g[0]}–${g[1].slice(1)}`, seats: g, couple: true });
+    } else {
+      seen.add(s);
+      out.push({ label: s, seats: [s], couple: false });
+    }
+  }
+  return out;
+}
 
 export const HALL_SURCHARGE: Record<HallType, number> = {
   Standard: 0,
@@ -484,7 +524,7 @@ export function soldSeats(showtime: string): Set<string> {
       // Middle rows/seats sell faster
       const centre = 1 - Math.abs(n - SEATS_PER_ROW / 2) / SEATS_PER_ROW;
       const rowPop = r >= 4 && r <= 8 ? 1.2 : 0.8;
-      if (v < density * centre * rowPop * 1.3) sold.add(`${row}${n}`);
+      if (v < density * centre * rowPop * 1.3) seatGroup(`${row}${n}`).forEach((x) => sold.add(x));
     }
   });
   return sold;
@@ -492,7 +532,8 @@ export function soldSeats(showtime: string): Set<string> {
 
 export function parseSeatList(s: string | undefined): string[] {
   if (!s) return [];
-  return Array.from(new Set(s.split(",").filter((x) => parseSeat(x) !== null)));
+  // Couple sofas are always booked whole, so a half sofa in the link brings its partner along.
+  return Array.from(new Set(s.split(",").filter((x) => parseSeat(x) !== null).flatMap(seatGroup)));
 }
 
 export function showtimeDetails(id: string) {

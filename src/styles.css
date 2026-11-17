@@ -46,6 +46,7 @@
   --color-seat-available: var(--seat-available);
   --color-seat-taken: var(--seat-taken);
   --color-seat-selected: var(--seat-selected);
+  --color-seat-couple: var(--seat-couple);
   --color-success: var(--success);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -95,6 +96,7 @@
   --seat-available: oklch(0.38 0.11 22);
   --seat-taken: oklch(0.27 0.01 30);
   --seat-selected: oklch(0.8 0.12 78);
+  --seat-couple: oklch(0.42 0.15 355);
   --success: oklch(0.72 0.15 150);
 
   --gradient-gold: linear-gradient(135deg, oklch(0.9 0.09 88), oklch(0.75 0.13 70) 55%, oklch(0.62 0.12 55));

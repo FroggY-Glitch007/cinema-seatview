@@ -13,7 +13,8 @@ import {
   formatKyat,
   formatTime,
   parseSeatList,
-  seatPrice,
+  seatGroup,
+  seatLabels,
   showtimeDetails,
   soldSeats,
 } from "@/lib/cinema-data";
@@ -71,7 +72,7 @@ function Checkout() {
   const taken = new Set([...soldSeats(id), ...bookedSeatsFor(bookings, id)]);
   // Once paid, our own booking marks these seats as taken — keep showing them.
   const [paidSeats, setPaidSeats] = useState<string[] | null>(null);
-  const chosen = paidSeats ?? parseSeatList(seats).filter((s) => !taken.has(s));
+  const chosen = paidSeats ?? parseSeatList(seats).filter((s) => seatGroup(s).every((g) => !taken.has(g)));
   const total = bookingTotal(chosen, d.hall.type);
 
   const [name, setName] = useState("");
@@ -194,10 +195,10 @@ function Checkout() {
                   </p>
                 </div>
                 <ul className="space-y-1 border-t border-border pt-4 text-sm">
-                  {chosen.map((s) => (
-                    <li key={s} className="flex justify-between">
-                      <span>Seat {s}</span>
-                      <span className="text-muted-foreground">{formatKyat(seatPrice(s, d.hall.type))}</span>
+                  {seatLabels(chosen).map((g) => (
+                    <li key={g.label} className="flex justify-between">
+                      <span>{g.couple ? `Couple sofa ${g.label}` : `Seat ${g.label}`}</span>
+                      <span className="text-muted-foreground">{formatKyat(bookingTotal(g.seats, d.hall.type))}</span>
                     </li>
                   ))}
                 </ul>

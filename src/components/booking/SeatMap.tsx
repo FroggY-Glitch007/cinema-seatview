@@ -1,4 +1,5 @@
-import { BLOCKS, ROWS, seatTier } from "@/lib/cinema-data";
+import { Heart } from "lucide-react";
+import { BLOCKS, COUPLE_ROW, ROWS, seatTier } from "@/lib/cinema-data";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -21,7 +22,63 @@ export function SeatMap({ taken, selected, highlight, onSeat, compact = false }:
           <div key={row} className={cn("flex items-center", compact ? "gap-2" : "gap-2 sm:gap-3")}>
             {!compact && <span className="w-4 text-center text-xs text-muted-foreground">{row}</span>}
             <div className={cn("flex", compact ? "gap-2" : "gap-2.5 sm:gap-7 xl:gap-4")}>
-              {BLOCKS.map((count, b) => (
+              {BLOCKS.map((count, b) => {
+                if (row === COUPLE_ROW) {
+                  const sofas = Array.from({ length: count / 2 }).map(() => {
+                    n += 2;
+                    return [`${row}${n - 1}`, `${row}${n}`, n - 1] as const;
+                  });
+                  return (
+                    <div key={b} className={cn("flex", gap)}>
+                      {sofas.map(([a, z, left]) => {
+                        const isTaken = taken.has(a) || taken.has(z);
+                        const isSel = selected.includes(a) && selected.includes(z);
+                        const isHi = highlight === a || highlight === z;
+                        const cls = cn(
+                          "flex transition-all",
+                          gap,
+                          compact ? "rounded-[3px]" : "rounded-t-[6px] rounded-b-[2px] sm:rounded-t-xl sm:rounded-b-sm xl:rounded-t-lg",
+                          isHi
+                            ? "bg-gold ring-2 ring-gold-soft ring-offset-2 ring-offset-background scale-110"
+                            : isSel
+                              ? "bg-seat-selected shadow-glow"
+                              : isTaken
+                                ? "bg-seat-taken"
+                                : "bg-seat-couple",
+                          !compact && !isTaken && "hover:-translate-y-0.5 hover:brightness-125",
+                        );
+                        const inner = (
+                          <>
+                            <span className={cn(size, "grid place-items-center bg-transparent")} />
+                            <span className={cn(size, "bg-transparent")} />
+                          </>
+                        );
+                        if (compact || !onSeat) return <span key={a} className={cls}>{inner}</span>;
+                        const label = `Couple sofa ${a}–${left + 1}`;
+                        return (
+                          <button
+                            key={a}
+                            type="button"
+                            disabled={isTaken}
+                            onClick={() => onSeat(a)}
+                            title={isTaken ? `${label} · taken` : `${label} · for two`}
+                            aria-label={`${label}${isTaken ? " taken" : isSel ? " selected" : ""}`}
+                            className={cn(cls, "relative text-accent-foreground disabled:cursor-not-allowed")}
+                          >
+                            {inner}
+                            <Heart
+                              className={cn(
+                                "pointer-events-none absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 sm:h-3 sm:w-3",
+                                isTaken ? "opacity-0" : isSel || isHi ? "fill-current" : "fill-current text-foreground/40",
+                              )}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                }
+                return (
                 <div key={b} className={cn("flex", gap)}>
                   {Array.from({ length: count }).map(() => {
                     n += 1;
@@ -60,7 +117,8 @@ export function SeatMap({ taken, selected, highlight, onSeat, compact = false }:
                     );
                   })}
                 </div>
-              ))}
+                );
+              })}
             </div>
             {!compact && <span className="hidden w-4 text-center text-xs text-muted-foreground sm:block">{row}</span>}
           </div>
