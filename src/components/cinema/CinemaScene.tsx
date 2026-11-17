@@ -5,7 +5,7 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
-import { BLOCKS, ROWS, SEATS_PER_ROW } from "@/lib/cinema-data";
+import { BLOCKS, COUPLE_ROW, ROWS, SEATS_PER_ROW } from "@/lib/cinema-data";
 import {
   BACK_Z,
   HALL,
@@ -260,6 +260,7 @@ const armBaseGeo = new THREE.BoxGeometry(0.07, 0.6, 0.4);
 const headGeo = new THREE.SphereGeometry(0.115, 16, 12);
 const torsoGeo = new THREE.CapsuleGeometry(0.19, 0.32, 6, 12);
 const tmp = new THREE.Object3D();
+const COUPLE_INDEX = ROWS.indexOf(COUPLE_ROW);
 
 function seatList() {
   const list: { id: string; r: number; n: number; x: number; y: number; z: number }[] = [];
@@ -284,6 +285,8 @@ function Seats({ rowIndex, seatNum, mySeats }: SceneProps) {
       let n = 1;
       for (const count of BLOCKS) {
         for (let k = 0; k <= count; k++) {
+          // Couple sofas have no armrest between the two partner seats.
+          if (r === COUPLE_INDEX && k % 2 === 1) continue;
           const x = k < count ? seatX(n + k) - HALL.seatWidth / 2 : seatX(n + count - 1) + HALL.seatWidth / 2;
           out.push({ x, y: rowY(r), z: rowZ(r) });
         }
@@ -296,22 +299,31 @@ function Seats({ rowIndex, seatNum, mySeats }: SceneProps) {
   useLayoutEffect(() => {
     const red = new THREE.Color("#8a1620");
     const premium = new THREE.Color("#5e0f19");
+    const couple = new THREE.Color("#6a1236");
     const gold = new THREE.Color("#d6a44a");
     const mine = new THREE.Color("#f0c060");
+    // Couple sofa halves stretch toward each other so the pair reads as one loveseat.
+    const sofaScale = HALL.seatWidth / 0.54;
+    const sofaShift = (HALL.seatWidth - 0.54) / 2;
     seats.forEach((s, i) => {
       const isMe = s.r === rowIndex && s.n === seatNum;
       const isMine = mySeats.includes(s.id);
-      const c = isMe ? mine : isMine ? gold : s.r >= 7 ? premium : red;
+      const isCouple = s.r === COUPLE_INDEX;
+      const c = isMe ? mine : isMine ? gold : isCouple ? couple : s.r >= 7 ? premium : red;
+      const dx = isCouple ? (s.n % 2 === 1 ? sofaShift : -sofaShift) : 0;
       tmp.rotation.set(0, 0, 0);
-      tmp.position.set(s.x, s.y + 0.44, s.z - 0.04);
+      tmp.scale.set(isCouple ? sofaScale : 1, 1, isCouple ? 1.08 : 1);
+      tmp.position.set(s.x + dx, s.y + 0.44, s.z - 0.04);
       tmp.updateMatrix();
       cushion.current!.setMatrixAt(i, tmp.matrix);
       cushion.current!.setColorAt(i, c);
-      tmp.position.set(s.x, s.y + 0.86, s.z + 0.26);
+      tmp.scale.set(isCouple ? sofaScale : 1, isCouple ? 1.1 : 1, 1);
+      tmp.position.set(s.x + dx, s.y + (isCouple ? 0.9 : 0.86), s.z + 0.26);
       tmp.rotation.set(0.14, 0, 0);
       tmp.updateMatrix();
       back.current!.setMatrixAt(i, tmp.matrix);
       back.current!.setColorAt(i, c);
+      tmp.scale.set(1, 1, 1);
     });
     armPositions.forEach((a, i) => {
       tmp.rotation.set(0, 0, 0);
