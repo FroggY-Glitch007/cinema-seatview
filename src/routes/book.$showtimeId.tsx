@@ -1,6 +1,6 @@
 import { ClientOnly, createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
-import { ArrowLeft, Eye, Lightbulb, LightbulbOff, Move, X } from "lucide-react";
+import { ArrowLeft, Eye, Heart, Lightbulb, LightbulbOff, Move, X } from "lucide-react";
 import { toast } from "sonner";
 import { SeatMap } from "@/components/booking/SeatMap";
 import { SiteLayout } from "@/components/site/SiteLayout";
@@ -14,9 +14,12 @@ import {
   formatDay,
   formatKyat,
   formatTime,
+  isCoupleSeat,
   parseSeat,
   parseSeatList,
   seatPrice,
+  seatGroup,
+  seatLabels,
   seatTier,
   showtimeDetails,
   soldSeats,
@@ -73,7 +76,7 @@ function BookSeats() {
   const d = showtimeDetails(id)!;
   const selected = parseSeatList(seats);
   const taken = new Set([...soldSeats(id), ...bookedSeatsFor(bookings, id)]);
-  const validSelected = selected.filter((s) => !taken.has(s));
+  const validSelected = selected.filter((s) => seatGroup(s).every((g) => !taken.has(g)));
   const total = bookingTotal(validSelected, d.hall.type);
 
   const [preview, setPreview] = useState<string | null>(null);
@@ -93,28 +96,31 @@ function BookSeats() {
     });
 
   const onSeat = (seat: string) => {
+    // A couple sofa is two seats booked together; tapping either half picks the whole sofa.
+    const group = seatGroup(seat);
+    if (group.some((g) => taken.has(g))) return;
     if (validSelected.includes(seat)) {
       // First tap on a chosen seat shows its view; tapping it again while viewing removes it.
-      if (viewSeat !== seat) {
+      if (!viewSeat || !group.includes(viewSeat)) {
         setPreview(seat);
         return;
       }
-      const next = validSelected.filter((s) => s !== seat);
+      const next = validSelected.filter((s) => !group.includes(s));
       setPreview(next[next.length - 1] ?? null);
       setSeats(next);
       return;
     }
-    if (validSelected.length >= MAX_SEATS_PER_BOOKING) {
+    if (validSelected.length + group.length > MAX_SEATS_PER_BOOKING) {
       toast.error(`You can book up to ${MAX_SEATS_PER_BOOKING} seats at once.`);
       return;
     }
     setPreview(seat);
-    setSeats([...validSelected, seat]);
+    setSeats([...validSelected, ...group]);
   };
 
-  const removeSeat = (seat: string) => {
-    const next = validSelected.filter((s) => s !== seat);
-    if (viewSeat === seat) setPreview(next[next.length - 1] ?? null);
+  const removeSeats = (group: string[]) => {
+    const next = validSelected.filter((s) => !group.includes(s));
+    if (viewSeat && group.includes(viewSeat)) setPreview(next[next.length - 1] ?? null);
     setSeats(next);
   };
 
@@ -181,7 +187,10 @@ function BookSeats() {
                 <Fact label="View" value={quality.label} />
                 <Fact label="To screen" value={`${dist.toFixed(1)} m`} />
                 <Fact label="Screen fills" value={`${Math.round(fov)}°`} className="hidden sm:block" />
-                <Fact label={seatTier(parsed.row)} value={formatKyat(seatPrice(shownSeat, d.hall.type))} />
+                <Fact
+                  label={isCoupleSeat(shownSeat) ? "Couple sofa" : seatTier(parsed.row)}
+                  value={formatKyat(bookingTotal(seatGroup(shownSeat), d.hall.type))}
+                />
               </div>
               <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <Move className="h-3.5 w-3.5" /> Drag to look around
@@ -200,7 +209,11 @@ function BookSeats() {
             <div className="mx-auto mt-4 grid max-w-md grid-cols-1 gap-x-5 sm:grid-cols-2 gap-y-2 text-xs text-muted-foreground">
               <Legend cls="bg-seat-available" label={`Front A–B · ${formatKyat(TIER_PRICE.Front + HALL_SURCHARGE[d.hall.type])}`} />
               <Legend cls="bg-seat-available" label={`Standard C–G · ${formatKyat(TIER_PRICE.Standard + HALL_SURCHARGE[d.hall.type])}`} />
-              <Legend cls="bg-velvet" label={`Premium H–J · ${formatKyat(TIER_PRICE.Premium + HALL_SURCHARGE[d.hall.type])}`} />
+              <Legend cls="bg-velvet" label={`Premium H–I · ${formatKyat(TIER_PRICE.Premium + HALL_SURCHARGE[d.hall.type])}`} />
+              <Legend
+                cls="bg-seat-couple w-7"
+                label={`Couple sofa J (for two) · ${formatKyat(2 * (TIER_PRICE.Couple + HALL_SURCHARGE[d.hall.type]))}`}
+              />
               <Legend cls="bg-seat-selected" label="Your seats" />
               <Legend cls="bg-gold" label="Viewing now" />
               <Legend cls="bg-seat-taken" label="Taken" />
@@ -215,24 +228,25 @@ function BookSeats() {
             {validSelected.length === 0 ? (
               <p className="text-sm text-muted-foreground">No seats yet — tap a seat to choose it.</p>
             ) : (
-              validSelected.map((s) => (
+              seatLabels(validSelected).map((g) => (
                 <span
-                  key={s}
+                  key={g.label}
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full border py-1 pl-3 pr-1 text-sm",
-                    viewSeat === s ? "border-gold bg-gold/10" : "border-gold/40",
+                    viewSeat && g.seats.includes(viewSeat) ? "border-gold bg-gold/10" : "border-gold/40",
                   )}
                 >
-                  {s}
-                  <span className="text-xs text-muted-foreground">{formatKyat(seatPrice(s, d.hall.type))}</span>
+                  {g.couple && <Heart className="h-3 w-3 fill-current text-gold" />}
+                  {g.label}
+                  <span className="text-xs text-muted-foreground">{formatKyat(bookingTotal(g.seats, d.hall.type))}</span>
                   <button
-                    onClick={() => setPreview(s)}
+                    onClick={() => setPreview(g.seats[0])}
                     className="rounded-full p-1 text-gold hover:bg-gold/10"
-                    aria-label={`View from ${s}`}
+                    aria-label={`View from ${g.label}`}
                   >
                     <Eye className="h-3.5 w-3.5" />
                   </button>
-                  <button onClick={() => removeSeat(s)} className="rounded-full p-1 text-muted-foreground hover:text-foreground" aria-label={`Remove ${s}`}>
+                  <button onClick={() => removeSeats(g.seats)} className="rounded-full p-1 text-muted-foreground hover:text-foreground" aria-label={`Remove ${g.label}`}>
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </span>

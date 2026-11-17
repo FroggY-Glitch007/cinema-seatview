@@ -194,10 +194,10 @@ function Checkout() {
                   </p>
                 </div>
                 <ul className="space-y-1 border-t border-border pt-4 text-sm">
-                  {chosen.map((s) => (
-                    <li key={s} className="flex justify-between">
-                      <span>Seat {s}</span>
-                      <span className="text-muted-foreground">{formatKyat(seatPrice(s, d.hall.type))}</span>
+                  {seatLabels(chosen).map((g) => (
+                    <li key={g.label} className="flex justify-between">
+                      <span>{g.couple ? `Couple sofa ${g.label}` : `Seat ${g.label}`}</span>
+                      <span className="text-muted-foreground">{formatKyat(bookingTotal(g.seats, d.hall.type))}</span>
                     </li>
                   ))}
                 </ul>
