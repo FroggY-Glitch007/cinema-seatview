@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CinemasRouteImport } from './routes/cinemas'
 import { Route as ComingSoonRouteImport } from './routes/coming-soon'
 import { Route as BookShowtimeIdRouteImport } from './routes/book.$showtimeId'
+import { Route as CheckoutShowtimeIdRouteImport } from './routes/checkout.$showtimeId'
 import { Route as MoviesIndexRouteImport } from './routes/movies.index'
 import { Route as MoviesMovieIdRouteImport } from './routes/movies.$movieId'
-import { Route as BookShowtimeIdViewRouteImport } from './routes/book.$showtimeId_.view'
+import { Route as TicketsIndexRouteImport } from './routes/tickets.index'
+import { Route as TicketsCodeRouteImport } from './routes/tickets.$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +39,11 @@ const BookShowtimeIdRoute = BookShowtimeIdRouteImport.update({
   path: '/book/$showtimeId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutShowtimeIdRoute = CheckoutShowtimeIdRouteImport.update({
+  id: '/checkout/$showtimeId',
+  path: '/checkout/$showtimeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MoviesIndexRoute = MoviesIndexRouteImport.update({
   id: '/movies/',
   path: '/movies/',
@@ -47,9 +54,14 @@ const MoviesMovieIdRoute = MoviesMovieIdRouteImport.update({
   path: '/movies/$movieId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BookShowtimeIdViewRoute = BookShowtimeIdViewRouteImport.update({
-  id: '/book/$showtimeId_/view',
-  path: '/book/$showtimeId/view',
+const TicketsIndexRoute = TicketsIndexRouteImport.update({
+  id: '/tickets/',
+  path: '/tickets/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TicketsCodeRoute = TicketsCodeRouteImport.update({
+  id: '/tickets/$code',
+  path: '/tickets/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -58,18 +70,22 @@ export interface FileRoutesByFullPath {
   '/cinemas': typeof CinemasRoute
   '/coming-soon': typeof ComingSoonRoute
   '/book/$showtimeId': typeof BookShowtimeIdRoute
+  '/checkout/$showtimeId': typeof CheckoutShowtimeIdRoute
   '/movies/$movieId': typeof MoviesMovieIdRoute
+  '/tickets/$code': typeof TicketsCodeRoute
   '/movies/': typeof MoviesIndexRoute
-  '/book/$showtimeId/view': typeof BookShowtimeIdViewRoute
+  '/tickets/': typeof TicketsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cinemas': typeof CinemasRoute
   '/coming-soon': typeof ComingSoonRoute
   '/book/$showtimeId': typeof BookShowtimeIdRoute
+  '/checkout/$showtimeId': typeof CheckoutShowtimeIdRoute
   '/movies/$movieId': typeof MoviesMovieIdRoute
+  '/tickets/$code': typeof TicketsCodeRoute
   '/movies': typeof MoviesIndexRoute
-  '/book/$showtimeId/view': typeof BookShowtimeIdViewRoute
+  '/tickets': typeof TicketsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,9 +93,11 @@ export interface FileRoutesById {
   '/cinemas': typeof CinemasRoute
   '/coming-soon': typeof ComingSoonRoute
   '/book/$showtimeId': typeof BookShowtimeIdRoute
+  '/checkout/$showtimeId': typeof CheckoutShowtimeIdRoute
   '/movies/$movieId': typeof MoviesMovieIdRoute
+  '/tickets/$code': typeof TicketsCodeRoute
   '/movies/': typeof MoviesIndexRoute
-  '/book/$showtimeId_/view': typeof BookShowtimeIdViewRoute
+  '/tickets/': typeof TicketsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,27 +106,33 @@ export interface FileRouteTypes {
     | '/cinemas'
     | '/coming-soon'
     | '/book/$showtimeId'
+    | '/checkout/$showtimeId'
     | '/movies/$movieId'
+    | '/tickets/$code'
     | '/movies/'
-    | '/book/$showtimeId/view'
+    | '/tickets/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/cinemas'
     | '/coming-soon'
     | '/book/$showtimeId'
+    | '/checkout/$showtimeId'
     | '/movies/$movieId'
+    | '/tickets/$code'
     | '/movies'
-    | '/book/$showtimeId/view'
+    | '/tickets'
   id:
     | '__root__'
     | '/'
     | '/cinemas'
     | '/coming-soon'
     | '/book/$showtimeId'
+    | '/checkout/$showtimeId'
     | '/movies/$movieId'
+    | '/tickets/$code'
     | '/movies/'
-    | '/book/$showtimeId_/view'
+    | '/tickets/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,9 +140,11 @@ export interface RootRouteChildren {
   CinemasRoute: typeof CinemasRoute
   ComingSoonRoute: typeof ComingSoonRoute
   BookShowtimeIdRoute: typeof BookShowtimeIdRoute
+  CheckoutShowtimeIdRoute: typeof CheckoutShowtimeIdRoute
   MoviesMovieIdRoute: typeof MoviesMovieIdRoute
+  TicketsCodeRoute: typeof TicketsCodeRoute
   MoviesIndexRoute: typeof MoviesIndexRoute
-  BookShowtimeIdViewRoute: typeof BookShowtimeIdViewRoute
+  TicketsIndexRoute: typeof TicketsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -151,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookShowtimeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/$showtimeId': {
+      id: '/checkout/$showtimeId'
+      path: '/checkout/$showtimeId'
+      fullPath: '/checkout/$showtimeId'
+      preLoaderRoute: typeof CheckoutShowtimeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/movies/': {
       id: '/movies/'
       path: '/movies'
@@ -165,11 +198,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MoviesMovieIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/book/$showtimeId_/view': {
-      id: '/book/$showtimeId_/view'
-      path: '/book/$showtimeId/view'
-      fullPath: '/book/$showtimeId/view'
-      preLoaderRoute: typeof BookShowtimeIdViewRouteImport
+    '/tickets/': {
+      id: '/tickets/'
+      path: '/tickets'
+      fullPath: '/tickets/'
+      preLoaderRoute: typeof TicketsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tickets/$code': {
+      id: '/tickets/$code'
+      path: '/tickets/$code'
+      fullPath: '/tickets/$code'
+      preLoaderRoute: typeof TicketsCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -180,9 +220,11 @@ const rootRouteChildren: RootRouteChildren = {
   CinemasRoute: CinemasRoute,
   ComingSoonRoute: ComingSoonRoute,
   BookShowtimeIdRoute: BookShowtimeIdRoute,
+  CheckoutShowtimeIdRoute: CheckoutShowtimeIdRoute,
   MoviesMovieIdRoute: MoviesMovieIdRoute,
+  TicketsCodeRoute: TicketsCodeRoute,
   MoviesIndexRoute: MoviesIndexRoute,
-  BookShowtimeIdViewRoute: BookShowtimeIdViewRoute,
+  TicketsIndexRoute: TicketsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

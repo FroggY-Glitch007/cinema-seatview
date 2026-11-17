@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- The 3D seat view (`src/components/cinema/CinemaScene.tsx`) renders inline on the seat-picking page and places the camera directly in the chosen seat; hall layout numbers live in `src/lib/hall-geometry.ts` so the seat map facts and the 3D scene agree.
+- Bookings are stored per device in localStorage (`src/lib/bookings.ts`) until a backend is added; payment is a demo step until a real provider is chosen.

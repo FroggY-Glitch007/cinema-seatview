@@ -50,7 +50,7 @@ function Home() {
             Choose your seat. <span className="text-gold-gradient italic">See your screen.</span>
           </h1>
           <p className="animate-fade-up mt-5 max-w-xl text-lg text-muted-foreground [animation-delay:240ms]">
-            Walk into the hall, sit down and watch the lights dim — right from your browser. Then
+            Tap any seat and see the screen exactly as you would from it — right from your browser. Then
             book it, pay online and show your QR ticket at the door.
           </p>
           <div className="animate-fade-up mt-8 flex flex-wrap gap-3 [animation-delay:360ms]">
@@ -71,7 +71,7 @@ function Home() {
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:grid-cols-3 sm:px-6">
           {[
             { icon: CalendarClock, t: "Pick a showtime", d: "At any of our three Yangon cinemas." },
-            { icon: Armchair, t: "Sit in your seat", d: "Walk in and see the screen from that exact seat." },
+            { icon: Armchair, t: "Sit in your seat", d: "Tap a seat and instantly see the screen from it." },
             { icon: QrCode, t: "Pay & get a QR ticket", d: "Scan it at the door — no printing needed." },
           ].map(({ icon: Icon, t, d }) => (
             <div key={t} className="flex items-start gap-4">
