@@ -1,6 +1,6 @@
 import { ClientOnly, createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
-import { ArrowLeft, Eye, Heart, Lightbulb, LightbulbOff, Move, X } from "lucide-react";
+import { ArrowLeft, Clapperboard, Eye, Heart, Lightbulb, LightbulbOff, Move, X } from "lucide-react";
 import { toast } from "sonner";
 import { SeatMap } from "@/components/booking/SeatMap";
 import { SiteLayout } from "@/components/site/SiteLayout";
@@ -79,7 +79,7 @@ function BookSeats() {
   const total = bookingTotal(validSelected, d.hall.type);
 
   const [preview, setPreview] = useState<string | null>(null);
-  const [dimmed, setDimmed] = useState(true);
+  const [lights, setLights] = useState<"up" | "dim" | "off">("dim");
   const viewSeat =
     preview && !taken.has(preview) ? preview : (validSelected[validSelected.length - 1] ?? null);
   const shownSeat = viewSeat ?? SAMPLE_SEAT;
@@ -155,7 +155,7 @@ function BookSeats() {
                     wideImage={Boolean(d.movie.still)}
                     taken={taken}
                     mySeats={mySeats}
-                    dimmed={dimmed}
+                    lights={lights}
                   />
                 </div>
               </Suspense>
@@ -174,10 +174,12 @@ function BookSeats() {
                 variant="glass"
                 size="sm"
                 className="pointer-events-auto"
-                onClick={() => setDimmed((v) => !v)}
+                onClick={() => setLights((v) => (v === "dim" ? "up" : v === "up" ? "off" : "dim"))}
               >
-                {dimmed ? <Lightbulb /> : <LightbulbOff />}
-                <span className="hidden sm:inline">{dimmed ? "House lights up" : "Dim the lights"}</span>
+                {lights === "dim" ? <Lightbulb /> : lights === "up" ? <Clapperboard /> : <LightbulbOff />}
+                <span className="hidden sm:inline">
+                  {lights === "dim" ? "House lights up" : lights === "up" ? "Lights off · movie mode" : "Dim the lights"}
+                </span>
               </Button>
             </div>
 

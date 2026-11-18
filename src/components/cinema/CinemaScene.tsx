@@ -33,8 +33,12 @@ export type SceneProps = {
   wideImage: boolean;
   taken: Set<string>;
   mySeats: string[];
-  dimmed: boolean;
+  /** House lighting: "up" = full house lights, "dim" = pre-show, "off" = movie playing. */
+  lights: "up" | "dim" | "off";
 };
+
+/** Light level per mode (1 = house lights up, ~0 = movie playing). */
+const LIGHT_LEVEL = { up: 1, dim: 0.12, off: 0.015 } as const;
 
 /** Live lighting level shared by every light in the hall (1 = house lights up). */
 type LightRef = { current: number };
@@ -70,9 +74,9 @@ export default function CinemaScene(props: SceneProps) {
 }
 
 function Hall(props: SceneProps) {
-  const level = useRef(props.dimmed ? 0.12 : 1) as LightRef;
+  const level = useRef(LIGHT_LEVEL[props.lights]) as LightRef;
   useFrame((_, dt) => {
-    const target = props.dimmed ? 0.12 : 1;
+    const target = LIGHT_LEVEL[props.lights];
     level.current += (target - level.current) * Math.min(1, dt * 1.1);
   });
   return (
