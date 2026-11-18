@@ -53,7 +53,7 @@ export function HeroSlideshow() {
             type="button"
             aria-label={`Show ${m.title}`}
             onClick={() => setIndex(i)}
-            className={`h-0.5 py-1 bg-clip-content transition-all ${i === index ? "w-14 bg-gold" : "w-8 bg-muted-foreground/50 hover:bg-foreground"}`}
+            className={`h-3 py-[5px] bg-clip-content transition-all ${i === index ? "w-14 bg-gold" : "w-8 bg-muted-foreground/50 hover:bg-foreground"}`}
           />
         ))}
       </div>
