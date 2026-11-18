@@ -4,6 +4,7 @@ import hero from "@/assets/cinema-hero.jpg";
 import { Button } from "@/components/ui/button";
 import { MovieCard } from "@/components/site/MovieCard";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { HeroSlideshow } from "@/components/site/HeroSlideshow";
 import { CINEMAS, NOW_SHOWING, comingSoon, moviesAtCinema } from "@/lib/cinema-data";
 
 export const Route = createFileRoute("/")({
@@ -31,8 +32,10 @@ function Home() {
   const soon = comingSoon();
   return (
     <SiteLayout>
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden grain">
+      <HeroSlideshow />
+
+      {/* Choose your seat */}
+      <section id="choose-seat" className="relative isolate overflow-hidden grain">
         <img
           src={hero}
           alt="Inside a Lumière cinema hall with glowing wall lamps and stair lights"
@@ -42,11 +45,11 @@ function Home() {
         />
         <div className="absolute inset-0 -z-10 bg-fade-up" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/60 to-transparent" />
-        <div className="mx-auto flex min-h-[78vh] max-w-7xl flex-col justify-end px-4 pb-16 pt-32 sm:px-6">
+        <div className="mx-auto flex min-h-[70vh] max-w-7xl flex-col justify-end px-4 py-20 sm:px-6">
           <p className="animate-fade-up inline-flex w-fit items-center gap-2 rounded-full border border-gold/40 bg-background/50 px-4 py-1.5 text-xs uppercase tracking-[0.25em] text-gold backdrop-blur">
             <Sparkles className="h-3.5 w-3.5" /> Sit before you arrive
           </p>
-          <h1 className="animate-fade-up mt-6 max-w-3xl text-5xl font-semibold leading-[1.02] sm:text-7xl [animation-delay:120ms]">
+          <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[1.02] sm:text-7xl [animation-delay:120ms]">
             Choose your seat. <span className="text-gold-gradient italic">See your screen.</span>
           </h1>
           <p className="animate-fade-up mt-5 max-w-xl text-lg text-muted-foreground [animation-delay:240ms]">
