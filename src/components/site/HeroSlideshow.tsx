@@ -16,7 +16,7 @@ export function HeroSlideshow() {
   }, [index, slides.length]);
 
   return (
-    <section className="relative isolate h-[92vh] min-h-[560px] overflow-hidden" aria-roledescription="carousel" aria-label="Now showing">
+    <section className="relative isolate h-[calc(100svh-6.5rem)] sm:h-[calc(100svh-4rem)] min-h-[520px] overflow-hidden" aria-roledescription="carousel" aria-label="Now showing">
       {slides.map((m, i) => (
         <div
           key={m.id}

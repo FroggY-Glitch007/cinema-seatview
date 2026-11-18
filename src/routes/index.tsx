@@ -35,7 +35,7 @@ function Home() {
       <HeroSlideshow />
 
       {/* Choose your seat */}
-      <section id="choose-seat" className="relative isolate overflow-hidden grain">
+      <section id="choose-seat" className="scroll-mt-24 relative isolate overflow-hidden grain">
         <img
           src={hero}
           alt="Inside a Lumière cinema hall with glowing wall lamps and stair lights"
