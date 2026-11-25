@@ -559,7 +559,8 @@ function Sconces({ level }: { level: LightRef }) {
   useFrame(({ clock }) => {
     const l = level.current;
     const flick = 1 + Math.sin(clock.elapsedTime * 13) * 0.006;
-    const k = (0.28 + 0.72 * l) * flick;
+    // Movie mode closes the wall sconces completely; no brightness floor.
+    const k = l * flick;
     lights.current.forEach((p) => p && (p.intensity = 5.5 * k));
     glass.color.setRGB(3.4 * k, 2.1 * k, 1.1 * k);
     washMat.opacity = 0.75 * k;
@@ -659,11 +660,10 @@ function Ceiling({ level }: { level: LightRef }) {
   }, [points]);
   useFrame(() => {
     const l = level.current;
-    const k = 0.08 + 0.92 * l;
-    dlMat.color.setRGB(3 * k, 2.6 * k, 2 * k);
-    haloMat.opacity = 0.35 * k;
-    const c = 0.35 + 0.65 * l;
-    coveMat.color.setRGB(1.6 * c, 0.7 * c, 0.3 * c);
+    // Movie mode closes every ceiling light: downlights, halos and cove strips.
+    dlMat.color.setRGB(3 * l, 2.6 * l, 2 * l);
+    haloMat.opacity = 0.35 * l;
+    coveMat.color.setRGB(1.6 * l, 0.7 * l, 0.3 * l);
   });
   const depth = BACK_Z - (HALL.screenZ - 0.6);
   const midZ = (BACK_Z + HALL.screenZ - 0.6) / 2;
