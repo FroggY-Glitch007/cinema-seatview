@@ -85,6 +85,7 @@ function Hall(props: SceneProps) {
       <Room />
       <Tiers />
       <Seats {...props} />
+      <CouplePrivacyDividers />
       <Audience taken={props.taken} mySeats={props.mySeats} />
       <StairLights />
       <Sconces level={level} />
@@ -358,6 +359,53 @@ function Seats({ rowIndex, seatNum, mySeats }: SceneProps) {
       <instancedMesh ref={armBases} args={[armBaseGeo, undefined, armPositions.length]}>
         <meshStandardMaterial color="#120a09" roughness={0.7} />
       </instancedMesh>
+    </group>
+  );
+}
+
+/** Side screens surround each sofa, never separate the two partner seats. */
+function CouplePrivacyDividers() {
+  const boundaries = useMemo(() => {
+    const xs: number[] = [];
+    let firstSeat = 1;
+    for (const count of BLOCKS) {
+      for (let offset = 0; offset <= count; offset += 2) {
+        xs.push(
+          offset === count
+            ? seatX(firstSeat + count - 1) + HALL.seatWidth / 2
+            : seatX(firstSeat + offset) - HALL.seatWidth / 2,
+        );
+      }
+      firstSeat += count;
+    }
+    return xs;
+  }, []);
+  const panel = useMemo(
+    () => new RoundedBoxGeometry(
+      HALL.coupleDividerThickness,
+      HALL.coupleDividerHeight,
+      HALL.coupleDividerDepth,
+      3,
+      0.025,
+    ),
+    [],
+  );
+  useEffect(() => () => panel.dispose(), [panel]);
+  if (COUPLE_INDEX < 0) return null;
+
+  return (
+    <group name="couple-privacy-dividers">
+      {boundaries.map((x) => (
+        <group key={x} position={[x, rowY(COUPLE_INDEX), rowZ(COUPLE_INDEX) + 0.04]}>
+          <mesh geometry={panel} position={[0, HALL.coupleDividerHeight / 2, 0]}>
+            <meshStandardMaterial color="#5e0f19" roughness={0.95} />
+          </mesh>
+          <mesh position={[0, HALL.coupleDividerHeight + 0.006, 0]}>
+            <boxGeometry args={[HALL.coupleDividerThickness + 0.012, 0.018, HALL.coupleDividerDepth - 0.04]} />
+            <meshStandardMaterial color="#b0803e" metalness={0.85} roughness={0.35} />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }

@@ -13,6 +13,9 @@ export const HALL = {
   screenBottom: 1.9,
   ceiling: 9.2,
   sideWalkway: 1.3,
+  coupleDividerHeight: 1.48,
+  coupleDividerDepth: 0.98,
+  coupleDividerThickness: 0.06,
 };
 
 export const ROW_SPAN =
