@@ -43,6 +43,10 @@ const LIGHT_LEVEL = { up: 1, dim: 0.12, off: 0.015 } as const;
 /** Live lighting level shared by every light in the hall (1 = house lights up). */
 type LightRef = { current: number };
 
+/** Metal trim on walls, doors, sconces and sofa dividers (dark silver, not gold). */
+const TRIM_BRIGHT = "#a8aeb6";
+const TRIM_METAL = "#7d838c";
+
 const SCREEN_CY = HALL.screenBottom + HALL.screenHeight / 2;
 const TIER_START = HALL.firstRowZ - HALL.rowDepth / 2;
 const BACK_FLOOR = ROWS.length * HALL.rowRise;
@@ -144,11 +148,11 @@ function Room() {
                 <boxGeometry args={[0.18, HALL.ceiling, 0.34]} />
                 <meshStandardMaterial color="#1c0f0c" roughness={0.6} />
               </mesh>
-              {/* brass inlay lines */}
+              {/* metal inlay lines */}
               {[-0.12, 0.12].map((dz) => (
                 <mesh key={dz} position={[-side * 0.095, HALL.ceiling / 2, dz]}>
                   <boxGeometry args={[0.01, HALL.ceiling - 0.6, 0.025]} />
-                  <meshStandardMaterial color="#c9954b" metalness={0.9} roughness={0.3} />
+                  <meshStandardMaterial color={TRIM_BRIGHT} metalness={0.9} roughness={0.3} />
                 </mesh>
               ))}
             </group>
@@ -156,7 +160,7 @@ function Room() {
           {/* dado rail */}
           <mesh position={[side * (W - 0.03), 2.6, midZ]}>
             <boxGeometry args={[0.06, 0.06, depth]} />
-            <meshStandardMaterial color="#b0803e" metalness={0.85} roughness={0.35} />
+            <meshStandardMaterial color={TRIM_METAL} metalness={0.85} roughness={0.35} />
           </mesh>
         </group>
       ))}
@@ -174,7 +178,7 @@ function Room() {
           </mesh>
           <mesh position={[0, 1.15, -0.01]}>
             <boxGeometry args={[1.32, 2.42, 0.02]} />
-            <meshStandardMaterial color="#b0803e" metalness={0.85} roughness={0.35} />
+            <meshStandardMaterial color={TRIM_METAL} metalness={0.85} roughness={0.35} />
           </mesh>
         </group>
       ))}
@@ -402,7 +406,7 @@ function CouplePrivacyDividers() {
           </mesh>
           <mesh position={[0, HALL.coupleDividerHeight + 0.006, 0]}>
             <boxGeometry args={[HALL.coupleDividerThickness + 0.012, 0.018, HALL.coupleDividerDepth - 0.04]} />
-            <meshStandardMaterial color="#b0803e" metalness={0.85} roughness={0.35} />
+            <meshStandardMaterial color={TRIM_METAL} metalness={0.85} roughness={0.35} />
           </mesh>
         </group>
       ))}
@@ -579,10 +583,10 @@ function Sconces({ level }: { level: LightRef }) {
               <mesh position={[side * 0.015, 0, 0]} rotation={[0, -side * Math.PI / 2, 0]} material={washMat}>
                 <planeGeometry args={[1.6, 3.4]} />
               </mesh>
-              {/* brass back plate */}
+              {/* metal back plate */}
               <mesh position={[side * 0.02, 0, 0]}>
                 <boxGeometry args={[0.04, 0.78, 0.3]} />
-                <meshStandardMaterial color="#c08a44" metalness={0.9} roughness={0.28} />
+                <meshStandardMaterial color={TRIM_BRIGHT} metalness={0.9} roughness={0.28} />
               </mesh>
               {/* tiered art-deco glass */}
               {[0.24, 0.08, -0.08, -0.24].map((dy, k) => (
@@ -592,7 +596,7 @@ function Sconces({ level }: { level: LightRef }) {
               ))}
               <mesh position={[-side * 0.09, 0.33, 0]}>
                 <cylinderGeometry args={[0.11, 0.11, 0.03, 20]} />
-                <meshStandardMaterial color="#c08a44" metalness={0.9} roughness={0.28} />
+                <meshStandardMaterial color={TRIM_BRIGHT} metalness={0.9} roughness={0.28} />
               </mesh>
               <pointLight
                 ref={(el) => {
